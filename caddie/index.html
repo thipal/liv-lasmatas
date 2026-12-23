@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b2e">
+<title>GolfKit Caddie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* =========================================================
+   DESIGN SYSTEM — Modern Golf Club / Minimalist Sport Tech
+   ========================================================= */
+:root{
+  --bg:#f6f5f0;
+  --bg-elev:#efede5;
+  --card:#ffffff;
+  --ink:#131c18;
+  --muted:#5f6b65;
+  --line:#e4e0d5;
+  --line-strong:#d4cfc2;
+  --green:#0d3b2e;
+  --green2:#145340;
+  --green-soft:rgba(20,83,64,.09);
+  --accent:#c89b3c;
+  --accent-soft:rgba(200,155,60,.14);
+  --accent-ink:#7d5e16;
+  --bad:#b8422f;
+  --bad-soft:rgba(184,66,47,.12);
+  --ok:#1f7a4c;
+  --ok-soft:rgba(31,122,76,.12);
+  --birdie:#b8332a;
+  --eagle:#c89b3c;
+  --radius:16px;
+  --radius-sm:12px;
+  --shadow:0 2px 10px rgba(13,59,46,.05), 0 1px 2px rgba(13,59,46,.04);
+  --shadow-lg:0 12px 32px rgba(13,59,46,.14);
+  --nav-bg:rgba(255,255,255,.86);
+  --header-grad:linear-gradient(135deg,#0d3b2e 0%,#145340 100%);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b110f;
+    --bg-elev:#121b18;
+    --card:#151f1b;
+    --ink:#edf2ef;
+    --muted:#95a39c;
+    --line:#24312c;
+    --line-strong:#30423b;
+    --green:#8fd4b2;
+    --green2:#4ca97e;
+    --green-soft:rgba(76,169,126,.14);
+    --accent:#e0b354;
+    --accent-soft:rgba(224,179,84,.16);
+    --accent-ink:#f0c975;
+    --bad:#f0715d;
+    --bad-soft:rgba(240,113,93,.15);
+    --ok:#55c98e;
+    --ok-soft:rgba(85,201,142,.15);
+    --birdie:#f26b5e;
+    --eagle:#e0b354;
+    --shadow:0 4px 18px rgba(0,0,0,.32);
+    --shadow-lg:0 14px 36px rgba(0,0,0,.52);
+    --nav-bg:rgba(21,31,27,.84);
+    --header-grad:linear-gradient(135deg,rgba(13,59,46,.95) 0%,rgba(20,83,64,.92) 100%);
+  }
+}
+
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------------- Header ---------------- */
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:var(--header-grad);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:#fff;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  box-shadow:0 4px 20px rgba(13,59,46,.16);
+}
+header .brand-icon{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.16);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+header h1{
+  font-size:18px;
+  margin:0;
+  font-weight:700;
+  letter-spacing:-.2px;
+  flex:1;
+}
+.pill{
+  font-size:13px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.2);
+  padding:5px 12px;
+  border-radius:999px;
+  white-space:nowrap;
+  color:#fff;
+  cursor:pointer;
+  transition:transform .15s ease, background .15s ease;
+}
+.pill:hover{background:rgba(255,255,255,.22)}
+.pill:active{transform:scale(.96)}
+
+/* ---------------- Layout & Views ---------------- */
+main{
+  padding:16px 14px calc(98px + env(safe-area-inset-bottom));
+  max-width:720px;
+  margin:0 auto;
+}
+section.view{display:none}
+section.view.on{
+  display:block;
+  animation:fadeIn .22s ease;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h2{
+  font-size:22px;
+  font-weight:750;
+  letter-spacing:-.3px;
+  margin:4px 0 14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h3{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:-.1px;
+  margin:0 0 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.step-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--green-soft);
+  color:var(--green2);
+  font-size:12px;
+  font-weight:800;
+  flex-shrink:0;
+}
+
+/* ---------------- Floating Bottom Nav ---------------- */
+nav{
+  position:fixed;
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  width:calc(100% - 20px);
+  max-width:560px;
+  z-index:12;
+  background:var(--nav-bg);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:5px;
+  display:flex;
+  gap:2px;
+  box-shadow:var(--shadow-lg);
+}
+nav button{
+  flex:1;
+  border:0;
+  background:none;
+  color:var(--muted);
+  padding:8px 2px 7px;
+  font-size:11px;
+  font-weight:500;
+  border-radius:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  cursor:pointer;
+  transition:color .18s ease, background .18s ease, transform .12s ease;
+  position:relative;
+}
+nav button svg{width:22px;height:22px;transition:transform .18s ease}
+nav button:active{transform:scale(.94)}
+nav button.on{
+  color:var(--green2);
+  background:var(--green-soft);
+  font-weight:700;
+}
+nav button.on svg{transform:translateY(-1px)}
+
+/* ---------------- Cards & Elements ---------------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  margin:10px 0 5px;
+  letter-spacing:.2px;
+}
+input,select,textarea{
+  width:100%;
+  font:inherit;
+  font-size:15px;
+  color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  padding:11px 13px;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--green2);
+  box-shadow:0 0 0 3px var(--green-soft);
+}
+textarea{min-height:76px}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>*{flex:1;min-width:0}
+
+/* ---------------- Buttons ---------------- */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:0;
+  border-radius:var(--radius-sm);
+  padding:11px 16px;
+  font:inherit;
+  font-size:15px;
+  font-weight:650;
+  background:var(--green2);
+  color:#fff;
+  cursor:pointer;
+  min-height:46px;
+  text-decoration:none;
+  transition:transform .12s ease, opacity .15s ease, background .15s ease, box-shadow .15s ease;
+  box-shadow:0 2px 6px rgba(13,59,46,.16);
+}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.alt{
+  background:var(--green-soft);
+  color:var(--green2);
+  border:1.5px solid var(--green2);
+  box-shadow:none;
+}
+.btn.ghost{
+  background:var(--bg);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  font-weight:600;
+  box-shadow:none;
+}
+.btn.danger{
+  background:var(--bad-soft);
+  color:var(--bad);
+  border:1px solid rgba(184,66,47,.35);
+  box-shadow:none;
+}
+.btn.block{width:100%}
+.btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* Action cards for Swing Video */
+.action-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:10px;
+}
+.action-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:18px 12px;
+  border-radius:var(--radius-sm);
+  border:1.5px dashed var(--line-strong);
+  background:var(--bg);
+  color:var(--ink);
+  font-weight:650;
+  font-size:14px;
+  cursor:pointer;
+  text-align:center;
+  margin:0;
+  transition:border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.action-card.primary{
+  border-style:solid;
+  border-color:var(--green2);
+  background:var(--green-soft);
+  color:var(--green2);
+}
+.action-card:active{transform:scale(.97)}
+.action-card svg{width:26px;height:26px}
+
+/* ---------------- Lists & Badges ---------------- */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--bg);
+  cursor:pointer;
+  transition:border-color .15s ease, transform .12s ease, background .15s ease;
+}
+.item:hover{border-color:var(--line-strong)}
+.item:active{transform:scale(.99)}
+.item b{display:block;font-size:15px}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:999px;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.warn{background:var(--accent-soft);color:var(--accent-ink)}
+.badge.perso{background:var(--green-soft);color:var(--green2)}
+
+/* ---------------- Numbers & GPS Display ---------------- */
+.big{
+  font-size:44px;
+  font-weight:800;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-1px;
+}
+.dist{
+  display:grid;
+  grid-template-columns:1fr 1.35fr 1fr;
+  text-align:center;
+  gap:8px;
+  align-items:center;
+}
+.dist > div{
+  padding:12px 6px;
+  border-radius:var(--radius-sm);
+  background:var(--bg);
+  border:1px solid var(--line);
+}
+.dist .c{
+  background:var(--green-soft);
+  border:1.5px solid var(--green2);
+  padding:16px 8px;
+}
+.dist div span{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  margin-bottom:4px;
+}
+.dist .big{font-size:34px}
+.dist .c .big{font-size:56px;color:var(--green2)}
+
+/* Hole control bar */
+.hole-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.hole-bar select{
+  text-align:center;
+  font-weight:700;
+  font-size:16px;
+}
+.hole-btn{
+  flex:0 0 48px;
+  height:48px;
+  border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:16px;
+  font-weight:700;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:background .15s ease, transform .12s ease;
+}
+.hole-btn:active{transform:scale(.92);background:var(--green-soft)}
+
+/* ---------------- Tables & Scorecard ---------------- */
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+}
+th,td{
+  padding:8px 4px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+}
+th{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--muted);
+  font-weight:700;
+}
+td input{
+  width:50px;
+  padding:7px 4px;
+  text-align:center;
+  font-weight:700;
+  border-radius:9px;
+}
+tr.seg-row{
+  background:var(--bg-elev);
+  font-weight:750;
+}
+tr.tot-row{
+  background:var(--green-soft);
+  font-weight:800;
+  font-size:15px;
+}
+.pts{
+  font-weight:800;
+  color:var(--green2);
+}
+.score-birdie{
+  border-color:var(--birdie) !important;
+  color:var(--birdie) !important;
+  background:var(--bad-soft) !important;
+  border-radius:50% !important;
+}
+.score-eagle{
+  border-color:var(--eagle) !important;
+  color:var(--accent-ink) !important;
+  background:var(--accent-soft) !important;
+  border-radius:50% !important;
+}
+
+/* ---------------- Swing Priority Fix & Score ---------------- */
+.fix{
+  border:2px solid var(--accent);
+  background:linear-gradient(180deg,var(--accent-soft) 0%,var(--card) 55%);
+  position:relative;
+  overflow:hidden;
+}
+.fix::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:4px;
+  background:var(--accent);
+}
+.tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:var(--accent-ink);
+  background:var(--accent-soft);
+  padding:4px 9px;
+  border-radius:6px;
+  margin-bottom:8px;
+}
+.score-ring{
+  width:84px;
+  height:84px;
+  border-radius:50%;
+  border:4px solid var(--green2);
+  background:var(--green-soft);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  font-weight:800;
+  color:var(--green2);
+  font-variant-numeric:tabular-nums;
+  flex-shrink:0;
+}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:500}
+.kv dd{margin:0}
+
+/* ---------------- Map ---------------- */
+.mapwrap{
+  position:relative;
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+.mapwrap img{width:100%;display:block}
+.mapwrap .lab{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  background:rgba(13,59,46,.82);
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 6px;
+  border-radius:6px;
+  font-variant-numeric:tabular-nums;
+}
+.mapwrap .me{
+  position:absolute;
+  width:14px;height:14px;
+  border-radius:50%;
+  background:#2f8cff;
+  border:2.5px solid #fff;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 0 4px rgba(47,140,255,.35);
+  animation:pulseMe 2s infinite;
+}
+@keyframes pulseMe{
+  0%{box-shadow:0 0 0 0 rgba(47,140,255,.55)}
+  70%{box-shadow:0 0 0 11px rgba(47,140,255,0)}
+  100%{box-shadow:0 0 0 0 rgba(47,140,255,0)}
+}
+.attrib{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+.attrib a{color:inherit;text-decoration:underline}
+
+/* ---------------- Misc ---------------- */
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.frames figure{margin:0}
+.frames img{width:100%;border-radius:10px;border:1px solid var(--line)}
+.frames figcaption{font-size:11px;color:var(--muted);margin-top:3px;text-align:center}
+.notice{font-size:13px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid rgba(200,155,60,.45)}
+.err{color:var(--bad);font-size:14px;margin-top:8px;white-space:pre-wrap;font-weight:500}
+.spin{
+  display:inline-block;
+  width:16px;height:16px;
+  border:2.5px solid currentColor;
+  border-right-color:transparent;
+  border-radius:50%;
+  animation:s .75s linear infinite;
+  vertical-align:middle;
+}
+@keyframes s{to{transform:rotate(1turn)}}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:4px 0}
+pre{white-space:pre-wrap;font-size:12px;overflow:auto;max-height:300px;background:var(--bg);padding:10px;border-radius:8px}
+
+/* Consent Box */
+.consent-box{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  color:var(--ink);
+  font-size:13.5px;
+  line-height:1.45;
+  margin:0;
+  padding:12px;
+  border-radius:var(--radius-sm);
+  background:var(--bg);
+  border:1px solid var(--line);
+  cursor:pointer;
+}
+.consent-box input{width:20px;height:20px;margin:2px 0 0;flex-shrink:0;accent-color:var(--green2)}
+
+/* Toast */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(88px + env(safe-area-inset-bottom));
+  transform:translate(-50%,8px);
+  background:#131c18;
+  color:#fff;
+  padding:11px 18px;
+  border-radius:14px;
+  font-size:14px;
+  font-weight:550;
+  z-index:20;
+  opacity:0;
+  transition:opacity .2s ease, transform .2s ease;
+  pointer-events:none;
+  max-width:90vw;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Distances par club */
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:#145340;color:#fff;font-weight:600}
+.shot3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.shot3 span{display:block;font-size:13px;color:var(--muted)} .shot3 b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+
+/* Practice Stat Card */
+.pstat-row{
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.pstat-row:last-child{border-bottom:0;padding-bottom:2px}
+.pstat-pct{
+  font-size:20px;
+  font-weight:800;
+  color:var(--green2);
+  font-variant-numeric:tabular-nums;
+}
+.haz-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 8px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:650;
+}
+.haz-water{background:rgba(47,140,255,.14);color:#206bc4}
+.haz-bunker{background:var(--accent-soft);color:var(--accent-ink)}
+@media (prefers-color-scheme: dark){
+  .haz-water{color:#7cb8ff}
+}
+.round-pts-badge{
+  min-width:48px;
+  height:48px;
+  border-radius:14px;
+  background:var(--green-soft);
+  color:var(--green2);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  font-size:19px;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.round-pts-badge span{
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  margin-top:2px;
+  opacity:.85;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-icon" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V3l10 4-10 4"/><ellipse cx="12" cy="21" rx="7" ry="1.5"/></svg>
+  </div>
+  <h1>GolfKit Caddie</h1>
+  <span class="pill" id="balPill" title="Solde GolfKit — toucher pour ouvrir Compte">— $</span>
+</header>
+
+<main>
+<!-- ============ SWING ============ -->
+<section class="view on" id="v-swing">
+  <h2>Analyse de swing</h2>
+  <div class="card">
+    <h3><span class="step-badge">1</span> La vidéo</h3>
+    <p class="small muted" style="margin:0">Un seul swing par vidéo (de l'adresse au finish tenu, 3 à 10 s), téléphone fixe, corps et club entièrement visibles. Les putts ne sont pas analysés.</p>
+    <div class="action-grid">
+      <label class="action-card primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Filmer
+        <input type="file" accept="video/*" capture="environment" id="swCam" hidden>
+      </label>
+      <label class="action-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        Choisir une vidéo
+        <input type="file" accept="video/mp4,video/quicktime,video/webm" id="swFile" hidden>
+      </label>
+    </div>
+    <div id="swPreview" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3><span class="step-badge">2</span> Le contexte</h3>
+    <div class="row">
+      <div><label>Club</label><select id="swClub"></select></div>
+      <div><label>Main</label><select id="swHand"><option value="right">Droitier</option><option value="left">Gaucher</option></select></div>
+    </div>
+    <label>Angle de prise de vue</label>
+    <select id="swView"><option value="down_the_line">Dans l'axe (down-the-line)</option><option value="face_on">De face (face-on)</option></select>
+  </div>
+  <div class="card">
+    <h3><span class="step-badge">3</span> Accord &amp; envoi</h3>
+    <label class="consent-box">
+      <input type="checkbox" id="swConsent">
+      <span>J'accepte que Grassy conserve la vidéo et les résultats et puisse s'en servir pour améliorer ses modèles. Coût : <b>0,05 $</b> par analyse (le premier rejet est remboursé, les suivants sont facturés).</span>
+    </label>
+    <button class="btn block" id="swGo" style="margin-top:12px" disabled>Analyser mon swing</button>
+    <div id="swProgress" class="small muted" style="margin-top:10px;text-align:center"></div>
+  </div>
+  <div id="swResult"></div>
+  <div class="card">
+    <h3>Analyses précédentes</h3>
+    <div id="swHistory" class="list small"></div>
+  </div>
+</section>
+
+<!-- ============ PARCOURS / CARTE ============ -->
+<section class="view" id="v-round">
+  <h2>Parcours &amp; carte</h2>
+  <div class="card">
+    <h3>Mes parcours</h3>
+    <p class="small muted" style="margin:0 0 10px">Tes parcours saisis à la main (par, index de difficulté, SSS/slope). Calculs faits dans l'app, sans coût.</p>
+    <div id="myCourses" class="list small"></div>
+    <button class="btn alt block" id="mcNew" style="margin-top:10px">+ Créer un parcours</button>
+  </div>
+  <div class="card" id="mcEditor" hidden>
+    <h3 id="mcTitle">Nouveau parcours</h3>
+    <label>Nom</label><input id="mcName" placeholder="ex. Nuevo Club de Golf de Las Matas">
+    <div class="row">
+      <div><label>Ville</label><input id="mcCity" placeholder="ex. Las Matas"></div>
+      <div style="flex:0 0 110px"><label>Trous</label><select id="mcN"><option>18</option><option>9</option></select></div>
+    </div>
+    <label>Trous (distance facultative, en <span class="uLbl">m</span>)</label>
+    <div style="overflow-x:auto"><table id="mcHoles"></table></div>
+    <label style="margin-top:16px">Départs</label>
+    <p class="small muted" style="margin:0 0 8px">SSS (course rating) et slope figurent sur la carte de score du club ou sur le site de la RFEG.</p>
+    <div style="overflow-x:auto"><table id="mcTees"></table></div>
+    <button class="btn ghost" id="mcAddTee" style="margin-top:8px">+ Ajouter un départ</button>
+    <div id="mcErr" class="err"></div>
+    <div class="btns">
+      <button class="btn" id="mcSave" style="flex:1">Enregistrer</button>
+      <button class="btn ghost" id="mcCancel">Annuler</button>
+      <button class="btn danger" id="mcDelete" hidden>Supprimer</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Catalogue GolfKit</h3>
+    <div id="courseSel" class="small" style="margin-bottom:8px"></div>
+    <div class="row">
+      <div><input id="cQuery" placeholder="Nom du parcours…" enterkeyhint="search"></div>
+      <button class="btn" id="cSearch" style="flex:0 0 auto">Chercher</button>
+    </div>
+    <button class="btn ghost block" id="cNear" style="margin-top:8px">Parcours autour de moi</button>
+    <div id="cResults" class="list" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="teeCard" hidden>
+    <h3>Départ &amp; handicap</h3>
+    <div class="row">
+      <div><label>Départ</label><select id="teeSel"></select></div>
+      <div><label>Index</label><input id="hcpIdx" type="number" step="0.1" inputmode="decimal" placeholder="ex. 18,4"></div>
+    </div>
+    <div class="row">
+      <div><label>Handicap de jeu forcé</label><input id="courseHcp" type="number" inputmode="numeric" placeholder="optionnel"></div>
+      <div><label>Coefficient</label><select id="allow"><option value="100">100 %</option><option value="95">95 % (individuel)</option><option value="85">85 %</option><option value="75">75 %</option></select></div>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Laisse « forcé » vide pour que le handicap de jeu soit calculé à partir de ton index.</p>
+    <button class="btn block" id="loadCard" style="margin-top:12px">Charger la carte de score</button>
+    <div id="cardErr" class="err"></div>
+  </div>
+  <div class="card" id="scoreCard" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px">
+      <h3 id="scTitle" style="margin:0">Carte</h3>
+      <span class="badge perso" id="scHcp"></span>
+    </div>
+    <div style="overflow-x:auto"><table id="scTable"></table></div>
+    <div class="btns">
+      <button class="btn ghost" id="scReset">Nouvelle partie</button>
+      <button class="btn" id="scSave" style="flex:1">Archiver la partie</button>
+    </div>
+    <p class="small muted" id="scNote" style="margin-bottom:0"></p>
+  </div>
+  <div class="card">
+    <h3>Mes parties archivées</h3>
+    <div id="roundsHist" class="list small"></div>
+  </div>
+</section>
+
+<!-- ============ GPS ============ -->
+<section class="view" id="v-gps">
+  <h2>GPS</h2>
+  <div class="card" id="gpsNoCourse"><p class="muted small" style="margin:0">Choisis d'abord un parcours dans l'onglet <b>Parcours</b>.</p></div>
+  <div id="gpsMain" hidden>
+    <div class="card">
+      <div class="hole-bar">
+        <button class="hole-btn" id="gPrev" aria-label="Trou précédent">◀</button>
+        <div style="flex:1"><select id="gHole" aria-label="Sélection du trou"></select></div>
+        <button class="hole-btn" id="gNext" aria-label="Trou suivant">▶</button>
+      </div>
+      <div class="small muted" id="gPos" style="margin-top:10px;text-align:center">Position : en attente…</div>
+      <div class="btns">
+        <button class="btn" id="gMeasure" style="flex:1">Distances</button>
+        <button class="btn alt" id="gLocate" style="flex:1">Trouver mon trou</button>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink);font-weight:500">
+        <input type="checkbox" id="gPlays" style="width:18px;height:18px;accent-color:var(--green2)">
+        <span>Distance réelle à jouer (dénivelé, +0,002 $)</span>
+      </label>
+    </div>
+    <div class="card" id="gDist" hidden>
+      <div class="dist">
+        <div><span>Avant</span><div class="big" id="dF">–</div></div>
+        <div class="c"><span>Centre</span><div class="big" id="dC">–</div></div>
+        <div><span>Fond</span><div class="big" id="dB">–</div></div>
+      </div>
+      <div id="dPlays" class="small" style="text-align:center;margin-top:10px"></div>
+      <div id="dLie" class="small muted" style="text-align:center;margin-top:2px"></div>
+    </div>
+    <div class="card" id="gHaz" hidden><h3>Obstacles</h3><table id="hazTable"></table></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 style="margin:0">Vue du trou</h3>
+        <button class="btn ghost" id="gMap" style="min-height:38px;padding:6px 12px;font-size:13px">Afficher (0,002 $)</button>
+      </div>
+      <div id="gMapBox" style="margin-top:10px"></div>
+    </div>
+    <div class="attrib">Géométrie des trous © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL). Distances en ligne droite.</div>
+  </div>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<section class="view" id="v-practice">
+  <h2>Suivi du practice</h2>
+  <div class="card">
+    <h3>Distances par club</h3>
+    <div class="row">
+      <div><label for="shClub">Club</label><select id="shClub"></select></div>
+      <div><label for="shDist">Distance (<span class="uLbl">m</span>)</label><input id="shDist" type="text" inputmode="decimal" placeholder="ex. 135" enterkeyhint="next"></div>
+    </div>
+    <label>Direction</label>
+    <div class="seg" id="shDir" role="group" aria-label="Direction du coup">
+      <button type="button" data-dir="-1" aria-pressed="false">← Gauche</button><button type="button" data-dir="0" aria-pressed="true">Droit</button><button type="button" data-dir="1" aria-pressed="false">Droite →</button>
+    </div>
+    <div id="shLatBox" hidden><label for="shLat">Écart par rapport à la cible (<span class="uLbl">m</span>)</label><input id="shLat" type="text" inputmode="decimal" placeholder="ex. 8" enterkeyhint="done"></div>
+    <div class="err" id="shErr" role="alert"></div>
+    <button class="btn block" id="shAdd" style="margin-top:8px">Ajouter le coup</button>
+    <label for="shPeriod" style="margin-top:16px">Période</label>
+    <select id="shPeriod"><option value="day">Aujourd'hui</option><option value="30">30 derniers jours</option><option value="all">Tous les coups</option></select>
+    <div id="shStats" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Tous mes clubs</h3>
+    <div id="shAll"></div>
+  </div>
+  <div class="card">
+    <h3>Nouvelle série d'exercice</h3>
+    <label>Exercice</label>
+    <select id="pDrill"></select>
+    <label>Club</label>
+    <select id="pClub"></select>
+    <div class="row">
+      <div><label>Balles</label><input id="pBalls" type="number" inputmode="numeric" value="10" min="1"></div>
+      <div><label>Réussies</label><input id="pOk" type="number" inputmode="numeric" placeholder="0" min="0"></div>
+    </div>
+    <label>Notes</label>
+    <input id="pNote" placeholder="sensations, consignes…">
+    <button class="btn block" id="pAdd" style="margin-top:14px">Enregistrer la série</button>
+  </div>
+  <div class="card">
+    <h3>Progression par exercice</h3>
+    <div id="pStats"></div>
+  </div>
+  <div class="card">
+    <h3>Mes exercices</h3>
+    <div id="pDrills" class="list small"></div>
+    <div class="row" style="margin-top:10px">
+      <div><input id="pNewDrill" placeholder="Nouvel exercice…"></div>
+      <button class="btn alt" id="pAddDrill" style="flex:0 0 auto">Ajouter</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Historique</h3>
+    <div id="pLog" class="list small"></div>
+  </div>
+</section>
+
+<!-- ============ COMPTE ============ -->
+<section class="view" id="v-account">
+  <h2>Compte &amp; réglages</h2>
+  <div class="card">
+    <h3>Clé API GolfKit</h3>
+    <p class="small muted" style="margin:0 0 10px">Elle reste uniquement sur ce téléphone (stockage local du navigateur) et n'est envoyée qu'à api.golfkit.dev.</p>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="gk_live_…">
+    <div class="btns">
+      <button class="btn" id="keySave" style="flex:1">Enregistrer</button>
+      <button class="btn ghost" id="keyShow">Afficher</button>
+      <button class="btn danger" id="keyDel">Effacer</button>
+    </div>
+    <div id="keyMsg" class="small" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h3>Solde disponible</h3>
+    <div class="big" id="balBig" style="color:var(--green2);margin:4px 0 8px">—</div>
+    <div class="btns">
+      <button class="btn alt" id="balRefresh" style="flex:1">Actualiser (0,001 $)</button>
+      <a class="btn ghost" href="https://golfkit.dev/app" target="_blank" rel="noopener">Recharger</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Dépenses de cette session</h3>
+    <div id="costLog" class="small"></div>
+  </div>
+  <div class="card">
+    <h3>Réglages</h3>
+    <div class="row">
+      <div><label>Unité</label><select id="unit"><option value="m">Mètres</option><option value="yd">Yards</option></select></div>
+      <div><label>Genre (départs)</label><select id="gender"><option value="M">Homme</option><option value="F">Femme</option></select></div>
+    </div>
+    <label>Index par défaut</label>
+    <input id="defIdx" type="number" step="0.1" inputmode="decimal" placeholder="ex. 18,4">
+  </div>
+  <div class="card">
+    <h3>Sauvegarde locale</h3>
+    <p class="small muted" style="margin:0 0 10px">Tes parcours, parties, séries de practice et distances par club sont stockés sur ce téléphone. Exporte-les de temps en temps (la clé API n'est pas incluse).</p>
+    <div class="row">
+      <button class="btn alt" id="bkExport">Exporter</button>
+      <label class="btn ghost" style="margin:0">Importer<input type="file" accept="application/json,.json" id="bkImport" hidden></label>
+    </div>
+  </div>
+  <p class="small muted" style="text-align:center;margin:8px 0 0">Données GolfKit by Grassy affichées en temps réel, non conservées au-delà de 24 h. <a href="https://api.golfkit.dev/terms" target="_blank" rel="noopener" style="color:inherit">Conditions</a>.</p>
+</section>
+</main>
+
+<nav aria-label="Navigation principale">
+  <button data-v="swing" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7l-3 7M12 14l3 7M12 9l6-5M12 9 7 12"/></svg>Swing</button>
+  <button data-v="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Parcours</button>
+  <button data-v="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>GPS</button>
+  <button data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Practice</button>
+  <button data-v="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Compte</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------------- storage (wrapped: may be unavailable) ---------------- */
+const S = {
+  get(k, d){ try{ const v = localStorage.getItem('gk.'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('gk.'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('gk.'+k); }catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = (m) => { const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'), 2600); };
+const DAY = 864e5;
+
+const CLUBS = ['Driver','Bois 3','Bois 5','Hybride','Fer 3','Fer 4','Fer 5','Fer 6','Fer 7','Fer 8','Fer 9','PW','GW','SW','LW','Putter'];
+const CLUB_EN = {'Driver':'driver','Bois 3':'3 wood','Bois 5':'5 wood','Hybride':'hybrid','Fer 3':'3 iron','Fer 4':'4 iron','Fer 5':'5 iron','Fer 6':'6 iron','Fer 7':'7 iron','Fer 8':'8 iron','Fer 9':'9 iron','PW':'pitching wedge','GW':'gap wedge','SW':'sand wedge','LW':'lob wedge','Putter':'putter'};
+function fillClubs(sel, def){ sel.innerHTML = CLUBS.map(c=>`<option ${c===def?'selected':''}>${c}</option>`).join(''); }
+
+/* ---------------- settings ---------------- */
+const settings = Object.assign({unit:'m', gender:'M', idx:''}, S.get('settings', {}));
+const unitLbl = () => settings.unit==='m' ? 'm' : 'yd';
+const conv = y => y==null || isNaN(y) ? '–' : Math.round(settings.unit==='m' ? y*0.9144 : y);
+
+/* ---------------- API ---------------- */
+const API = 'https://api.golfkit.dev/v1/tools/';
+const costLog = [];
+const TOOL_FR = {search_courses:'Recherche parcours',list_tees:'Départs',get_tee_scorecard:'Carte de score',get_hole:'Trou',list_holes:'Trous',get_green_distances:'Distances green',get_hazard_distances:'Obstacles',get_plays_like:'Distance à jouer',locate_golfer:'Localisation',get_hole_map:'Vue du trou',get_balance:'Solde',start_swing_analysis:'Swing : départ',get_swing_status:'Swing : statut',get_swing_score:'Swing : score',get_swing_findings:'Swing : constats',get_swing_coaching:'Swing : coaching',get_swing_frames:'Swing : images',delete_swing_analysis:'Swing : suppression'};
+
+class ApiError extends Error { constructor(msg, code, status, body){ super(msg); this.code=code; this.status=status; this.body=body; } }
+
+async function gk(tool, args={}){
+  const key = S.get('key','');
+  if(!key) { go('account'); throw new ApiError('Ajoute d\'abord ta clé API dans l\'onglet Compte.', 'no_key'); }
+  let r;
+  try{
+    r = await fetch(API+tool, {method:'POST', headers:{'Authorization':'Bearer '+key, 'Content-Type':'application/json'}, body: JSON.stringify(args)});
+  }catch(e){ throw new ApiError('Pas de connexion à GolfKit. Vérifie ton réseau.', 'network'); }
+  let j = null; try{ j = await r.json(); }catch(e){}
+  const cost = +(r.headers.get('X-Grassy-Cost-Micro') ?? j?.usage?.costMicros ?? 0);
+  const bal = r.headers.get('X-Grassy-Balance-Micro') ?? j?.usage?.balanceMicros;
+  if(bal!=null) setBalance(+bal);
+  if(cost){ costLog.unshift({tool, cost, t:new Date()}); renderCost(); }
+  if(!r.ok || j?.error){
+    const e = j?.error || {};
+    let msg = e.message || ('Erreur '+r.status);
+    if(r.status===401) msg = 'Clé API refusée. Vérifie-la dans l\'onglet Compte.';
+    if(r.status===402 || e.code==='insufficient_balance') msg = 'Solde insuffisant. Recharge ton compte sur golfkit.dev.';
+    throw new ApiError(msg, e.code, r.status, j);
+  }
+  return j.data;
+}
+function setBalance(micros){
+  S.set('bal', micros);
+  const s = '$' + (micros/1e6).toFixed(micros < 1e7 ? 3 : 2);
+  $('#balPill').textContent = s; $('#balBig').textContent = s;
+}
+function renderCost(){
+  const tot = costLog.reduce((a,c)=>a+c.cost,0);
+  $('#costLog').innerHTML = costLog.length ? `<p style="margin:0 0 8px"><b>Total : $${(tot/1e6).toFixed(3)}</b> sur ${costLog.length} appel(s)</p>` +
+    costLog.slice(0,30).map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(TOOL_FR[c.tool]||c.tool)}</span><span class="muted" style="font-variant-numeric:tabular-nums">$${(c.cost/1e6).toFixed(3)} · ${c.t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')
+    : '<span class="muted">Aucun appel facturé pour l\'instant.</span>';
+}
+function showErr(el, e){ el.innerHTML = `<div class="err">${esc(e.message||e)}</div>`; }
+
+/* ---------------- navigation ---------------- */
+function go(v){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
+  S.set('tab', v); window.scrollTo(0,0);
+  if(v==='gps') gpsEnter(); else gpsLeave();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#balPill').onclick = ()=>go('account');
+
+/* =========================================================
+   COMPTE
+   ========================================================= */
+$('#apiKey').value = S.get('key','');
+$('#keySave').onclick = async ()=>{
+  const k = $('#apiKey').value.trim();
+  if(!k){ $('#keyMsg').textContent='Colle ta clé d\'abord.'; return; }
+  S.set('key', k); $('#keyMsg').innerHTML='<span class="spin"></span> Vérification…';
+  try{ await gk('get_balance'); $('#keyMsg').innerHTML='<span class="badge ok">Clé valide et enregistrée</span>'; }
+  catch(e){ $('#keyMsg').innerHTML=`<span class="err">${esc(e.message)}</span>`; }
+};
+$('#keyShow').onclick = ()=>{ const i=$('#apiKey'); i.type = i.type==='password'?'text':'password'; };
+$('#keyDel').onclick = ()=>{ if(confirm('Effacer la clé de ce téléphone ?')){ S.del('key'); $('#apiKey').value=''; $('#keyMsg').textContent='Clé effacée.'; } };
+$('#balRefresh').onclick = async ()=>{ try{ await gk('get_balance'); toast('Solde à jour'); }catch(e){ toast(e.message); } };
+$('#unit').value = settings.unit; $('#gender').value = settings.gender; $('#defIdx').value = settings.idx;
+$('#unit').onchange = e=>{ settings.unit=e.target.value; S.set('settings',settings); if(lastDist) renderDist(lastDist); if(lastHaz) renderHaz(lastHaz); if(round?.card) renderCard(); renderShots(); };
+$('#gender').onchange = e=>{ settings.gender=e.target.value; S.set('settings',settings); };
+$('#defIdx').onchange = e=>{ settings.idx=e.target.value; S.set('settings',settings); if(!$('#hcpIdx').value) $('#hcpIdx').value=settings.idx; };
+renderCost();
+
+/* =========================================================
+   SWING
+   ========================================================= */
+fillClubs($('#swClub'), 'Fer 7');
+const swPref = S.get('swPref', null);
+if(swPref){ $('#swClub').value=swPref.club; $('#swHand').value=swPref.hand; $('#swView').value=swPref.view; }
+let swVideo = null;
+function pickVideo(f){
+  if(!f) return;
+  let type = f.type;
+  if(!type){ const n=f.name.toLowerCase(); type = n.endsWith('.mov')?'video/quicktime': n.endsWith('.webm')?'video/webm':'video/mp4'; }
+  if(!['video/mp4','video/quicktime','video/webm'].includes(type)){ $('#swPreview').innerHTML = `<div class="err">Format non accepté (${esc(type)}). Utilise MP4, MOV ou WebM.</div>`; swVideo=null; updGo(); return; }
+  if(f.size > 200*1024*1024){ $('#swPreview').innerHTML = '<div class="err">Vidéo trop lourde (200 Mo max).</div>'; swVideo=null; updGo(); return; }
+  swVideo = {file:f, type};
+  const url = URL.createObjectURL(f);
+  $('#swPreview').innerHTML = `<video src="${url}" controls playsinline muted style="width:100%;max-height:340px;border-radius:12px;background:#000"></video><div class="small muted" style="margin-top:6px">${esc(f.name)} · ${(f.size/1048576).toFixed(1)} Mo</div>`;
+  updGo();
+}
+$('#swCam').onchange = e=>pickVideo(e.target.files[0]);
+$('#swFile').onchange = e=>pickVideo(e.target.files[0]);
+$('#swConsent').onchange = updGo;
+function updGo(){ $('#swGo').disabled = !(swVideo && $('#swConsent').checked); }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const TERMINAL = ['failed','error','rejected','no_swing','unanalyzable','cancelled','canceled','deleted','expired'];
+
+$('#swGo').onclick = async ()=>{
+  const btn = $('#swGo'), prog = $('#swProgress');
+  btn.disabled = true; $('#swResult').innerHTML='';
+  const club = $('#swClub').value, hand=$('#swHand').value, view=$('#swView').value;
+  S.set('swPref', {club, hand, view});
+  const step = m => prog.innerHTML = `<span class="spin"></span> ${esc(m)}`;
+  let jobId = null;
+  try{
+    step('Préparation de l\'envoi…');
+    const st = await gk('start_swing_analysis', {contentType: swVideo.type, sizeBytes: swVideo.file.size, club: CLUB_EN[club]||club, handedness: hand, view});
+    jobId = st.jobId;
+    addHistory({jobId, club, view, date:Date.now(), status:'envoi'});
+    step('Envoi de la vidéo…');
+    try{
+      const up = await fetch(st.upload.url, {method: st.upload.method||'PUT', headers: st.upload.headers, body: swVideo.file});
+      if(!up.ok) throw new Error('HTTP '+up.status);
+    }catch(e){
+      throw new ApiError('L\'envoi de la vidéo a échoué ('+e.message+'). Si le problème persiste, le stockage de Grassy refuse peut-être les envois depuis ce site : dis-le-moi.', 'upload');
+    }
+    step('Analyse en cours (environ 1 à 2 minutes)…');
+    let status = await gk('get_swing_status', {jobId});
+    let n = 0;
+    while(n < 30){
+      const s = (status.status||'').toLowerCase();
+      if(s==='ready' || s==='complete' || s==='completed' || s==='done') break;
+      if(TERMINAL.includes(s)) throw new ApiError(status.message || status.reason || status.error?.message || ('Analyse impossible ('+s+')'), s);
+      step(`Analyse en cours… (${status.progress!=null? Math.round(status.progress*(status.progress<=1?100:1))+' %' : s||'attente'})`);
+      await sleep(1500); n++;
+      status = await gk('get_swing_status', {jobId});
+    }
+    updHistory(jobId, {status:'prêt'});
+    step('Récupération des résultats…');
+    await showSwing(jobId);
+    prog.textContent = '';
+  }catch(e){
+    if(jobId) updHistory(jobId, {status:'échec'});
+    prog.innerHTML = '';
+    showErr($('#swResult'), e);
+    if(e.body) $('#swResult').insertAdjacentHTML('beforeend', `<details><summary>Détail technique</summary><pre>${esc(JSON.stringify(e.body,null,1))}</pre></details>`);
+  }finally{ updGo(); }
+};
+
+async function showSwing(jobId){
+  const box = $('#swResult');
+  box.innerHTML = '<div class="card"><span class="spin"></span> Chargement…</div>';
+  const [score, findings, coaching] = await Promise.allSettled([gk('get_swing_score',{jobId}), gk('get_swing_findings',{jobId}), gk('get_swing_coaching',{jobId})]);
+  let html = '';
+  if(coaching.status==='fulfilled') html += renderPriorityFix(coaching.value, jobId);
+  if(score.status==='fulfilled') html += renderScore(score.value);
+  if(findings.status==='fulfilled') html += renderBlock('Constats', findings.value);
+  if(coaching.status==='fulfilled') html += renderBlock('Coaching complet', coaching.value, true);
+  [score,findings,coaching].forEach(p=>{ if(p.status==='rejected') html += `<div class="card err">${esc(p.reason.message)}</div>`; });
+  html += `<div class="card"><div class="btns" style="margin:0">
+    <button class="btn alt" data-frames="${esc(jobId)}" style="flex:1">Images clés (0,001 $)</button>
+    <button class="btn danger" data-del="${esc(jobId)}">Supprimer</button></div><div id="fr-${esc(jobId)}"></div></div>`;
+  box.innerHTML = html;
+  box.scrollIntoView({behavior:'smooth'});
+}
+
+/* Generic helpers to read the (schema-less) swing responses */
+const TITLE_KEYS = ['title','name','label','finding','fault','headline','issue','metric','check'];
+const TEXT_KEYS  = ['summary','description','detail','details','explanation','why','text','message','cue','fix','instructions','howTo','advice','feel'];
+const HIDE_KEYS  = new Set(['terms','agentGuidance','jobId','license','licenseUrl','attribution','notice','next','usage']);
+const pick = (o, keys) => { for(const k of keys) if(o && typeof o[k]==='string' && o[k].trim()) return o[k]; return ''; };
+function firstArrayOfObjects(o, depth=0){
+  if(!o || typeof o!=='object' || depth>3) return null;
+  for(const [k,v] of Object.entries(o)){
+    if(HIDE_KEYS.has(k)) continue;
+    if(Array.isArray(v) && v.length && typeof v[0]==='object') return {key:k, arr:v};
+  }
+  for(const [k,v] of Object.entries(o)){ if(!HIDE_KEYS.has(k) && v && typeof v==='object' && !Array.isArray(v)){ const r=firstArrayOfObjects(v,depth+1); if(r) return r; } }
+  return null;
+}
+function findKeyDeep(o, test, depth=0){
+  if(!o || typeof o!=='object' || depth>4) return null;
+  for(const [k,v] of Object.entries(o)){ if(test(k) && v!=null) return v; }
+  for(const v of Object.values(o)){ if(v && typeof v==='object'){ const r=findKeyDeep(v,test,depth+1); if(r!=null) return r; } }
+  return null;
+}
+function renderPriorityFix(c, jobId){
+  const found = firstArrayOfObjects(c);
+  const top = found ? found.arr[0] : c;
+  const title = pick(top, TITLE_KEYS) || 'Correction prioritaire';
+  const text = pick(top, TEXT_KEYS);
+  let drills = findKeyDeep(top, k=>/drill/i.test(k)) ;
+  if(drills && !Array.isArray(drills)) drills=[drills];
+  const d0 = drills && drills[0];
+  const dTitle = d0 ? (typeof d0==='string'? d0 : pick(d0, TITLE_KEYS) || 'Exercice') : '';
+  const dText = d0 && typeof d0==='object' ? (pick(d0, TEXT_KEYS) || (Array.isArray(d0.steps)? d0.steps.join(' · ') : '')) : '';
+  const pts = top.pointsLost ?? top.deduction ?? top.points ?? null;
+  return `<div class="card fix">
+    <span class="tag">La correction qui compte le plus</span>
+    <h3 style="font-size:18px;margin-bottom:4px">${esc(title)}</h3>
+    ${pts!=null?`<div class="small muted">Impact sur le score : <b>${esc(pts)} pt</b></div>`:''}
+    ${text?`<p style="margin:8px 0">${esc(text)}</p>`:''}
+    ${dTitle?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><span class="tag">Exercice recommandé</span><b style="display:block;font-size:15px">${esc(dTitle)}</b>${dText?`<p style="margin:4px 0 8px" class="small">${esc(dText)}</p>`:''}
+      <button class="btn alt" data-adddrill="${esc(dTitle)}" style="margin-top:6px">Ajouter à mon practice</button></div>`:''}
+  </div>`;
+}
+function renderScore(s){
+  const val = s.score ?? s.swingScore ?? findKeyDeep(s, k=>/^(swing)?score$/i.test(k));
+  const grade = s.grade ?? findKeyDeep(s, k=>/grade/i.test(k));
+  return `<div class="card"><h3>Swing Score</h3><div style="display:flex;gap:18px;align-items:center;margin-bottom:8px">
+    <div class="score-ring">${esc(typeof val==='object'? JSON.stringify(val): (val ?? '–'))}</div>
+    ${grade?`<div><div class="small muted">Évaluation</div><div style="font-size:24px;font-weight:800;color:var(--green2)">${esc(grade)}</div></div>`:''}</div>
+    ${renderBlock('', Object.fromEntries(Object.entries(s).filter(([k])=>!/^(score|swingScore|grade)$/.test(k))), true, true)}</div>`;
+}
+function renderValue(v, depth){
+  if(v==null) return '';
+  if(typeof v!=='object') return esc(v);
+  if(Array.isArray(v)){
+    if(!v.length) return '<span class="muted">—</span>';
+    if(typeof v[0]!=='object') return v.map(esc).join(', ');
+    return '<div class="list">' + v.map(it=>{
+      const t = pick(it, TITLE_KEYS), x = pick(it, TEXT_KEYS);
+      const rest = Object.fromEntries(Object.entries(it).filter(([k,val])=>!HIDE_KEYS.has(k) && val!==t && val!==x));
+      return `<div class="item" style="cursor:default">${t?`<b>${esc(t)}</b>`:''}${x?`<div>${esc(x)}</div>`:''}${depth<2 && Object.keys(rest).length?`<details><summary>Plus</summary>${renderKV(rest, depth+1)}</details>`:''}</div>`;
+    }).join('') + '</div>';
+  }
+  return renderKV(v, depth+1);
+}
+function renderKV(o, depth=0){
+  const rows = Object.entries(o).filter(([k,v])=>!HIDE_KEYS.has(k) && v!=null && v!=='');
+  if(!rows.length) return '';
+  return '<dl class="kv">' + rows.map(([k,v])=>`<dt>${esc(k.replace(/([A-Z])/g,' $1').toLowerCase())}</dt><dd>${renderValue(v, depth)}</dd>`).join('') + '</dl>';
+}
+function renderBlock(title, o, collapsed=false, bare=false){
+  const inner = renderKV(o);
+  if(!inner) return '';
+  const body = collapsed ? `<details><summary>${title?'Voir le détail':'Détail du score'}</summary><div style="margin-top:8px">${inner}</div></details>` : inner;
+  return bare ? body : `<div class="card">${title?`<h3>${esc(title)}</h3>`:''}${body}</div>`;
+}
+document.addEventListener('click', async e=>{
+  const fr = e.target.closest('[data-frames]'), del = e.target.closest('[data-del]'), add = e.target.closest('[data-adddrill]'), open = e.target.closest('[data-openjob]');
+  if(fr){
+    const id = fr.dataset.frames, box = document.getElementById('fr-'+id);
+    box.innerHTML = '<div style="margin-top:10px;text-align:center"><span class="spin"></span></div>';
+    try{
+      const f = await gk('get_swing_frames', {jobId:id});
+      const imgs = f.keyFrameImages || f.frames || findKeyDeep(f, k=>/frame/i.test(k)) || [];
+      box.innerHTML = '<div class="frames" style="margin-top:12px">' + imgs.map(im=>{
+        const data = im.data || im.base64 || im.image || '';
+        const mime = im.mimeType || 'image/jpeg';
+        const src = data.startsWith('data:')? data : `data:${mime};base64,${data}`;
+        return `<figure><img src="${src}" alt=""><figcaption>${esc(im.phase||im.label||'')} ${im.timeSeconds!=null?esc(im.timeSeconds)+' s':''}</figcaption></figure>`;
+      }).join('') + '</div>';
+    }catch(err){ showErr(box, err); }
+  }
+  if(del){
+    if(!confirm('Supprimer définitivement la vidéo et les résultats chez Grassy ?')) return;
+    try{ await gk('delete_swing_analysis', {jobId: del.dataset.del}); updHistory(del.dataset.del, {status:'supprimée'}); toast('Analyse supprimée chez Grassy'); $('#swResult').innerHTML=''; }
+    catch(err){ toast(err.message); }
+  }
+  if(add){ addDrill(add.dataset.adddrill); toast('Exercice ajouté au practice'); }
+  if(open){ showSwing(open.dataset.openjob).catch(err=>showErr($('#swResult'), err)); }
+});
+function addHistory(h){ const a=S.get('swHist',[]); a.unshift(h); S.set('swHist', a.slice(0,30)); renderHistory(); }
+function updHistory(id, patch){ const a=S.get('swHist',[]); const h=a.find(x=>x.jobId===id); if(h) Object.assign(h,patch); S.set('swHist',a); renderHistory(); }
+function statusBadge(st){
+  if(st==='prêt') return '<span class="badge ok">prêt</span>';
+  if(st==='échec' || st==='supprimée') return `<span class="badge bad">${esc(st)}</span>`;
+  return `<span class="badge warn">${esc(st)}</span>`;
+}
+function renderHistory(){
+  const a = S.get('swHist',[]);
+  $('#swHistory').innerHTML = a.length ? a.map(h=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;${h.status==='prêt'?'':'cursor:default'}" ${h.status==='prêt'?`data-openjob="${esc(h.jobId)}"`:''}>
+    <div><b>${new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${esc(h.club)} · ${h.view==='face_on'?'de face':'dans l\'axe'}</b>
+    <span class="muted small">${h.status==='prêt'?'Toucher pour revoir (≈0,003 $)':'Analyse non disponible'}</span></div>
+    ${statusBadge(h.status)}</div>`).join('')
+    : '<span class="muted">Aucune analyse pour l\'instant.</span>';
+}
+renderHistory();
+
+/* =========================================================
+   PARCOURS & CARTE
+   ========================================================= */
+let course = S.get('course', null);
+let holesCache = null;
+function renderCourseSel(){
+  $('#courseSel').innerHTML = course ? `Parcours choisi : <b>${esc(course.name)}</b> <span class="muted">${esc(course.city||'')}${course.manual?' · parcours perso':''}</span>` : '<span class="muted">Aucun parcours choisi.</span>';
+  $('#teeCard').hidden = !course;
+  $('#loadCard').textContent = course?.manual ? 'Afficher la carte de score' : 'Charger la carte de score (0,01 $)';
+  renderMyCourses();
+}
+
+/* ---------- parcours manuels ---------- */
+let myCourses = S.get('mycourses', []);
+const newId = () => 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function renderMyCourses(){
+  $('#myCourses').innerHTML = myCourses.length ? myCourses.map((c,i)=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;${course?.id===c.id?'border:1.5px solid var(--green2);background:var(--green-soft)':''}">
+      <div data-mc="${i}" style="flex:1">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(c.name)}</b><span class="badge perso">Perso</span></div>
+        <span class="muted small">${esc(c.city||'')} · ${c.holes.length} trous · par ${c.holes.reduce((a,h)=>a+h.par,0)} · ${c.tees.length} départ(s)</span>
+      </div>
+      <button class="btn ghost" data-mcedit="${i}" style="min-height:34px;padding:4px 10px;font-size:12px">Modifier</button></div>`).join('')
+    : '<span class="muted">Aucun parcours perso.</span>';
+  $('#myCourses').querySelectorAll('[data-mc]').forEach(el=>el.onclick=()=>{ const c=myCourses[+el.dataset.mc]; course={id:c.id, name:c.name, city:c.city, manual:true}; S.set('course',course); holesCache=null; renderCourseSel(); loadTees(); $('#teeCard').scrollIntoView({behavior:'smooth'}); });
+  $('#myCourses').querySelectorAll('[data-mcedit]').forEach(el=>el.onclick=()=>openEditor(myCourses[+el.dataset.mcedit]));
+}
+let edit = null;
+function openEditor(c){
+  edit = c ? JSON.parse(JSON.stringify(c)) : {id:newId(), name:'', city:'', holes:Array.from({length:18},(_,i)=>({number:i+1, par:4, si:'', yards:null})), tees:[{name:'Amarillas', gender:'M', cr:'', slope:''},{name:'Rojas', gender:'F', cr:'', slope:''}]};
+  $('#mcTitle').textContent = c ? 'Modifier le parcours' : 'Nouveau parcours';
+  $('#mcName').value = edit.name; $('#mcCity').value = edit.city||''; $('#mcN').value = String(edit.holes.length);
+  $('#mcDelete').hidden = !c; $('#mcErr').textContent='';
+  document.querySelectorAll('.uLbl').forEach(e=>e.textContent=unitLbl());
+  drawEditor(); $('#mcEditor').hidden=false; $('#mcEditor').scrollIntoView({behavior:'smooth'});
+}
+function readEditor(){
+  edit.name = $('#mcName').value.trim(); edit.city = $('#mcCity').value.trim();
+  $('#mcHoles').querySelectorAll('tr[data-h]').forEach(tr=>{
+    const h = edit.holes[+tr.dataset.h];
+    h.par = parseInt(tr.querySelector('.ePar').value,10);
+    h.si = parseInt(tr.querySelector('.eSi').value,10) || '';
+    const d = parseFloat(tr.querySelector('.eDist').value);
+    h.yards = d>0 ? (settings.unit==='m' ? d/0.9144 : d) : null;
+  });
+  $('#mcTees').querySelectorAll('tr[data-t]').forEach(tr=>{
+    const t = edit.tees[+tr.dataset.t];
+    t.name = tr.querySelector('.tName').value.trim(); t.gender = tr.querySelector('.tG').value;
+    t.cr = parseFloat(tr.querySelector('.tCr').value.replace(',','.')) || ''; t.slope = parseInt(tr.querySelector('.tSl').value,10) || '';
+  });
+}
+function drawEditor(){
+  const ip = 'style="width:66px;padding:7px 4px;text-align:center"';
+  $('#mcHoles').innerHTML = '<tr><th>Trou</th><th>Par</th><th>HCP</th><th>Dist.</th></tr>' + edit.holes.map((h,i)=>`<tr data-h="${i}"><td><b>${h.number}</b></td>
+    <td><select class="ePar" ${ip}>${[3,4,5,6].map(v=>`<option ${v===h.par?'selected':''}>${v}</option>`).join('')}</select></td>
+    <td><input class="eSi" type="number" inputmode="numeric" min="1" max="18" value="${h.si}" ${ip}></td>
+    <td><input class="eDist" type="number" inputmode="numeric" value="${h.yards?Math.round(settings.unit==='m'?h.yards*0.9144:h.yards):''}" ${ip}></td></tr>`).join('');
+  $('#mcTees').innerHTML = '<tr><th>Nom</th><th>Genre</th><th>SSS</th><th>Slope</th><th></th></tr>' + edit.tees.map((t,i)=>`<tr data-t="${i}">
+    <td><input class="tName" value="${esc(t.name)}" style="width:104px;padding:7px 8px"></td>
+    <td><select class="tG" style="width:62px;padding:7px 4px"><option ${t.gender==='M'?'selected':''}>M</option><option ${t.gender==='F'?'selected':''}>F</option></select></td>
+    <td><input class="tCr" type="text" inputmode="decimal" value="${t.cr}" placeholder="71,2" style="width:66px;padding:7px 4px;text-align:center"></td>
+    <td><input class="tSl" type="number" inputmode="numeric" value="${t.slope}" placeholder="131" style="width:66px;padding:7px 4px;text-align:center"></td>
+    <td><button class="btn ghost" data-deltee="${i}" style="min-height:32px;padding:2px 8px">✕</button></td></tr>`).join('');
+  $('#mcTees').querySelectorAll('[data-deltee]').forEach(b=>b.onclick=()=>{ readEditor(); edit.tees.splice(+b.dataset.deltee,1); drawEditor(); });
+}
+$('#mcNew').onclick = ()=>openEditor(null);
+$('#mcCancel').onclick = ()=>{ $('#mcEditor').hidden=true; edit=null; };
+$('#mcAddTee').onclick = ()=>{ readEditor(); edit.tees.push({name:'', gender:settings.gender, cr:'', slope:''}); drawEditor(); };
+$('#mcN').onchange = ()=>{
+  readEditor(); const n = +$('#mcN').value;
+  while(edit.holes.length<n) edit.holes.push({number:edit.holes.length+1, par:4, si:'', yards:null});
+  edit.holes.length = n; drawEditor();
+};
+$('#mcSave').onclick = ()=>{
+  readEditor();
+  const n = edit.holes.length, errs = [];
+  if(!edit.name) errs.push('Donne un nom au parcours.');
+  const sis = edit.holes.map(h=>h.si);
+  if(sis.some(v=>!v)) errs.push('Renseigne l\'index de difficulté (HCP) de chaque trou.');
+  else if(new Set(sis).size !== n) errs.push('Chaque trou doit avoir un index de difficulté différent.');
+  else if(sis.some(v=>v<1||v>18)) errs.push('Les index de difficulté vont de 1 à 18.');
+  edit.tees = edit.tees.filter(t=>t.name);
+  if(!edit.tees.length) errs.push('Ajoute au moins un départ.');
+  if(edit.tees.some(t=>(t.slope && (t.slope<55||t.slope>155)))) errs.push('Le slope doit être compris entre 55 et 155.');
+  if(errs.length){ $('#mcErr').textContent = errs.join('\n'); return; }
+  const i = myCourses.findIndex(c=>c.id===edit.id);
+  if(i>=0) myCourses[i]=edit; else myCourses.push(edit);
+  S.set('mycourses', myCourses);
+  course = {id:edit.id, name:edit.name, city:edit.city, manual:true}; S.set('course', course);
+  $('#mcEditor').hidden=true; edit=null; renderCourseSel(); loadTees(); toast('Parcours enregistré');
+};
+$('#mcDelete').onclick = ()=>{
+  if(!confirm('Supprimer ce parcours ? Tes parties archivées restent.')) return;
+  myCourses = myCourses.filter(c=>c.id!==edit.id); S.set('mycourses', myCourses);
+  if(course?.id===edit.id){ course=null; S.del('course'); }
+  $('#mcEditor').hidden=true; edit=null; renderCourseSel();
+};
+
+/* Calcul WHS */
+function manualCard(c, teeName, gender, idx, ch, allow){
+  const t = c.tees.find(x=>x.name===teeName && (!gender || x.gender===gender)) || c.tees[0];
+  const n = c.holes.length, par = c.holes.reduce((a,h)=>a+h.par,0);
+  let ph = null, basis = '';
+  if(ch!=='' && ch!=null){ ph = Math.round(+ch * allow/100); basis = `handicap de jeu forcé ${ch}`; }
+  else if(idx!=='' && idx!=null){
+    const hi = parseFloat(String(idx).replace(',','.'));
+    if(!t.cr || !t.slope) throw new Error(`Le départ « ${t.name} » n'a pas de SSS/slope : complète-le dans « Modifier », ou indique un handicap de jeu forcé.`);
+    const hiUsed = n===9 ? hi/2 : hi;
+    const courseH = hiUsed * t.slope/113 + (t.cr - par);
+    ph = Math.round(courseH * allow/100);
+    basis = `index ${hi}${n===9?' (÷2, 9 trous)':''} · slope ${t.slope} · SSS ${t.cr} · par ${par} · ${allow} %`;
+  } else throw new Error('Indique ton index (ou un handicap de jeu forcé).');
+  const order = [...c.holes].sort((a,b)=>a.si-b.si).map(h=>h.number);
+  const holes = c.holes.map(h=>{
+    const rank = order.indexOf(h.number)+1;
+    let sr;
+    if(ph>=0) sr = Math.floor(ph/n) + (rank <= ph%n ? 1 : 0);
+    else { const g = -ph; sr = -(Math.floor(g/n) + (rank > n-(g%n) ? 1 : 0)); }
+    return {number:h.number, par:h.par, yards:h.yards ? Math.round(h.yards) : null, strokeIndex:h.si, strokesReceived:sr};
+  });
+  return {tee:{name:t.name, gender:t.gender}, holes, handicap:{playingHandicap:ph, playingHandicapDisplay: ph<0 ? '+'+(-ph) : String(ph)}, basis};
+}
+async function searchCourses(args){
+  const box = $('#cResults'); box.innerHTML = '<div style="text-align:center;padding:8px"><span class="spin"></span></div>';
+  try{
+    const d = await gk('search_courses', Object.assign({limit:8}, args));
+    const res = d.results || [];
+    box.innerHTML = res.length ? res.map((c,i)=>`<div class="item" data-ci="${i}"><b>${esc(c.name)}</b><span class="muted small">${esc([c.city,c.country||c.state].filter(Boolean).join(', '))}${c.distanceKm!=null?' · '+c.distanceKm+' km':''}${c.holeGeometryAvailable?' · <span style="color:var(--ok);font-weight:600">GPS ✓</span>':' · pas de GPS'}</span></div>`).join('')
+      : '<span class="muted small">Aucun parcours trouvé. Essaie un autre nom ou la recherche autour de toi.</span>';
+    box.querySelectorAll('[data-ci]').forEach(el=>el.onclick=()=>selectCourse(res[+el.dataset.ci]));
+  }catch(e){ showErr(box, e); }
+}
+$('#cSearch').onclick = ()=>{ const q=$('#cQuery').value.trim(); if(q) searchCourses({query:q}); };
+$('#cQuery').onkeydown = e=>{ if(e.key==='Enter') $('#cSearch').click(); };
+$('#cNear').onclick = ()=>{
+  $('#cResults').innerHTML = '<span class="spin"></span> Localisation…';
+  navigator.geolocation.getCurrentPosition(p=>searchCourses({latitude:p.coords.latitude, longitude:p.coords.longitude, radiusKm:25}),
+    e=>{ $('#cResults').innerHTML = `<div class="err">Position indisponible : ${esc(e.message)}</div>`; }, {enableHighAccuracy:true, timeout:15000});
+};
+async function selectCourse(c){
+  course = {id:c.id, name:c.name, city:c.city||'', geo:!!c.holeGeometryAvailable};
+  S.set('course', course); holesCache = null;
+  $('#cResults').innerHTML = ''; renderCourseSel(); loadTees();
+}
+async function loadTees(){
+  if(!course) return;
+  const sel = $('#teeSel');
+  if(course.manual){
+    const c = myCourses.find(x=>x.id===course.id);
+    if(!c){ course=null; S.del('course'); renderCourseSel(); return; }
+    const tees = c.tees.filter(t=>t.gender===settings.gender).length ? c.tees.filter(t=>t.gender===settings.gender) : c.tees;
+    sel.innerHTML = tees.map(t=>`<option value="${esc(t.name)}|${esc(t.gender)}">${esc(t.name)} (${t.gender})${t.slope?'':' · sans slope'}</option>`).join('');
+    const r = S.get('round', null);
+    if(r && r.courseId===course.id) sel.value = r.tee+'|'+(r.gender||'');
+    return;
+  }
+  sel.innerHTML = '<option>Chargement…</option>';
+  try{
+    const d = await gk('list_tees', {courseId: course.id});
+    const tees = (d.tees||[]).filter(t=>!t.gender || t.gender===settings.gender || (d.tees||[]).every(x=>x.gender!==settings.gender));
+    sel.innerHTML = tees.map(t=>`<option value="${esc(t.name)}|${esc(t.gender||'')}">${esc(t.name)}${t.gender?' ('+t.gender+')':''}</option>`).join('') || '<option value="">Aucun départ connu</option>';
+    const r = S.get('round', null);
+    if(r && r.courseId===course.id) sel.value = r.tee+'|'+(r.gender||'');
+  }catch(e){ sel.innerHTML='<option value="">—</option>'; showErr($('#cardErr'), e); }
+}
+$('#hcpIdx').value = settings.idx || '';
+
+let round = S.get('round', null);
+if(round && !round.manual && Date.now() - (round.cardAt||0) > DAY) { round.card = null; }
+$('#allow').value = S.get('allow','100');
+$('#allow').onchange = e=>S.set('allow', e.target.value);
+$('#loadCard').onclick = async ()=>{
+  const [tee, gender] = ($('#teeSel').value||'').split('|');
+  if(!tee){ return; }
+  const idx = $('#hcpIdx').value.trim(), ch = $('#courseHcp').value.trim(), allow = +$('#allow').value;
+  const args = {courseId: course.id, tee, allowancePercent: allow}; if(gender) args.gender = gender;
+  if(ch) args.courseHandicap = parseInt(ch,10); else if(idx) args.handicapIndex = parseFloat(idx.replace(',','.'));
+  $('#cardErr').textContent=''; $('#loadCard').disabled = true;
+  try{
+    const d = course.manual ? manualCard(myCourses.find(x=>x.id===course.id), tee, gender, idx, ch, allow) : await gk('get_tee_scorecard', args);
+    const keep = round && round.courseId===course.id && round.tee===tee ? round.scores : {};
+    round = {courseId:course.id, courseName:course.name, manual:!!course.manual, tee, gender, idx, ch, card:d, cardAt:Date.now(), scores:keep, startedAt: round?.startedAt && round.courseId===course.id ? round.startedAt : Date.now()};
+    S.set('round', round); renderCard();
+    $('#scoreCard').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    let m = e.message;
+    if(e.code==='not_found' && /courseHandicap/.test(m)) m = 'Ce départ n\'a pas de slope/SSS chez GolfKit : indique ton handicap de jeu dans le champ ci-dessus (rien n\'a été facturé).';
+    $('#cardErr').textContent = m;
+  }finally{ $('#loadCard').disabled=false; }
+};
+function stableford(par, strokes, gross){ if(!gross) return null; return Math.max(0, par + strokes - gross + 2); }
+function scoreClass(par, gross){
+  if(!gross) return '';
+  const diff = +gross - par;
+  if(diff <= -2) return 'score-eagle';
+  if(diff === -1) return 'score-birdie';
+  return '';
+}
+function renderCard(){
+  const card = round?.card;
+  $('#scoreCard').hidden = !card;
+  if(!card) return;
+  $('#scNote').textContent = round.manual ? `Calcul fait dans l'app : ${card.basis}.` : 'Stableford calculé dans l\'app à partir du par, de l\'index de difficulté et des coups reçus fournis par GolfKit.';
+  $('#scTitle').textContent = `${round.courseName} · ${card.tee?.name||round.tee}`;
+  $('#scHcp').textContent = card.handicap ? `HCP ${card.handicap.playingHandicapDisplay ?? card.handicap.playingHandicap}` : '';
+  $('#scHcp').title = card.basis || card.handicap?.basis || '';
+  const H = card.holes || [];
+  const seg = (from,to,label)=>{
+    const hs = H.filter(h=>h.number>=from && h.number<=to); if(!hs.length) return '';
+    let tp=0,ty=0,tg=0,tpt=0,any=false;
+    const rows = hs.map(h=>{
+      const g = round.scores[h.number] || '';
+      const pts = stableford(h.par, h.strokesReceived||0, +g);
+      tp+=h.par; ty+=h.yards||0; if(g){ tg+=+g; tpt+=pts; any=true; }
+      return `<tr><td><b>${h.number}</b></td><td>${h.par}</td><td class="muted">${h.strokeIndex??''}</td><td class="muted">${h.yards?conv(h.yards):''}</td><td style="color:var(--accent);font-weight:900">${h.strokesReceived>0 ? '•'.repeat(h.strokesReceived) : h.strokesReceived<0 ? '−'+(-h.strokesReceived) : ''}</td>
+        <td><input type="number" inputmode="numeric" min="1" max="15" data-hole="${h.number}" value="${g}" class="${scoreClass(h.par, g)}"></td><td class="pts">${pts??''}</td></tr>`;
+    }).join('');
+    return rows + `<tr class="seg-row"><td>${label}</td><td>${tp}</td><td></td><td class="muted">${conv(ty)}</td><td></td><td>${any?tg:''}</td><td class="pts">${any?tpt:''}</td></tr>`;
+  };
+  const tot = H.reduce((a,h)=>{ const g=+round.scores[h.number]; if(g){ a.g+=g; a.p+=stableford(h.par,h.strokesReceived||0,g); a.n++; } return a; }, {g:0,p:0,n:0});
+  $('#scTable').innerHTML = `<tr><th>Trou</th><th>Par</th><th>HCP</th><th>${unitLbl()}</th><th>Coups</th><th>Brut</th><th>Pts</th></tr>` +
+    seg(1,9,'Aller') + seg(10,18,'Retour') +
+    (H.length>9?`<tr class="tot-row"><td colspan="5" style="text-align:right;padding-right:10px">Total (${tot.n} trous)</td><td>${tot.g||''}</td><td class="pts">${tot.n?tot.p:''}</td></tr>`:'');
+  $('#scTable').querySelectorAll('input[data-hole]').forEach(inp=>{
+    inp.onchange = ()=>{ const v=parseInt(inp.value,10); if(v>0) round.scores[inp.dataset.hole]=v; else delete round.scores[inp.dataset.hole]; S.set('round',round); renderCard(); };
+  });
+}
+$('#scReset').onclick = ()=>{ if(confirm('Effacer les scores de la partie en cours ?')){ round.scores={}; round.startedAt=Date.now(); S.set('round',round); renderCard(); } };
+$('#scSave').onclick = ()=>{
+  if(!round || !Object.keys(round.scores).length){ toast('Aucun score saisi.'); return; }
+  const H = round.card?.holes||[];
+  let g=0,p=0; H.forEach(h=>{ const s=+round.scores[h.number]; if(s){ g+=s; p+=stableford(h.par,h.strokesReceived||0,s); } });
+  const a = S.get('rounds',[]);
+  a.unshift({date: round.startedAt||Date.now(), course: round.courseName, courseId: round.courseId, tee: round.tee, holes: Object.keys(round.scores).length, gross:g, points:p, scores: round.scores});
+  S.set('rounds', a); renderRounds(); toast('Partie archivée');
+};
+function renderRounds(){
+  const a = S.get('rounds',[]);
+  $('#roundsHist').innerHTML = a.length ? a.map((r,i)=>`<div class="item" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div style="min-width:0;flex:1"><b>${esc(r.course)}</b><span class="muted small">${new Date(r.date).toLocaleDateString('fr-FR')} · ${esc(r.tee)} · ${r.holes} trous · ${r.gross} coups</span></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="round-pts-badge">${r.points}<span>pts</span></div>
+      <button class="btn ghost" data-delround="${i}" style="min-height:32px;padding:2px 8px;font-size:12px">Suppr.</button>
+    </div></div>`).join('')
+    : '<span class="muted">Aucune partie archivée.</span>';
+  $('#roundsHist').querySelectorAll('[data-delround]').forEach(b=>b.onclick=()=>{ if(confirm('Supprimer cette partie ?')){ const a=S.get('rounds',[]); a.splice(+b.dataset.delround,1); S.set('rounds',a); renderRounds(); } });
+}
+renderCourseSel(); if(course) loadTees(); renderCard(); renderRounds();
+
+/* =========================================================
+   GPS
+   ========================================================= */
+let pos = null, watchId = null, lastDist = null, lastHaz = null, curHole = S.get('hole', 1);
+function gpsEnter(){
+  $('#gpsNoCourse').hidden = !!course; $('#gpsMain').hidden = !course;
+  if(course?.manual){ $('#gpsMain').hidden=true; $('#gpsNoCourse').hidden=false; $('#gpsNoCourse').innerHTML='<p class="small" style="margin:0">Le GPS n\'est pas disponible pour un parcours perso : GolfKit n\'a pas la cartographie de ce club.</p>'; return; }
+  $('#gpsNoCourse').innerHTML='<p class="muted small" style="margin:0">Choisis d\'abord un parcours dans l\'onglet <b>Parcours</b>.</p>';
+  if(!course) return;
+  if(!course.geo) $('#gpsNoCourse').hidden=false, $('#gpsNoCourse').innerHTML='<p class="small" style="margin:0">⚠ GolfKit n\'a pas de géométrie vérifiée pour ce parcours : les distances peuvent être indisponibles.</p>';
+  fillHoles();
+  if(watchId==null && navigator.geolocation){
+    watchId = navigator.geolocation.watchPosition(p=>{ pos=p.coords; $('#gPos').textContent = `Position GPS OK · précision ±${Math.round(settings.unit==='m'?pos.accuracy:pos.accuracy/0.9144)} ${unitLbl()}`; placeMe(); },
+      e=>{ $('#gPos').innerHTML = `<span class="err">GPS : ${esc(e.message)}</span>`; }, {enableHighAccuracy:true, maximumAge:3000, timeout:20000});
+  }
+}
+function gpsLeave(){ if(watchId!=null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
+async function fillHoles(){
+  const sel = $('#gHole');
+  let n = round?.card?.holes?.length || holesCache?.length || 18;
+  if(!holesCache && course.geo){
+    try{ const d = await gk('list_holes', {courseId:course.id}); holesCache = d.holes||[]; n = holesCache.length || n; }catch(e){}
+  }
+  sel.innerHTML = Array.from({length:n},(_,i)=>{ const h=holesCache?.[i]; return `<option value="${i+1}">Trou ${i+1}${h?` · par ${h.par}`:''}</option>`; }).join('');
+  sel.value = Math.min(curHole, n);
+}
+function setHole(h){ const n=$('#gHole').options.length; curHole = ((h-1+n)%n)+1; $('#gHole').value=curHole; S.set('hole',curHole); $('#gDist').hidden=true; $('#gHaz').hidden=true; $('#gMapBox').innerHTML=''; mapCtx=null; }
+$('#gHole').onchange = e=>setHole(+e.target.value);
+$('#gPrev').onclick = ()=>setHole(curHole-1);
+$('#gNext').onclick = ()=>setHole(curHole+1);
+const needPos = ()=>{ if(!pos){ toast('Position GPS pas encore disponible…'); return false; } return true; };
+$('#gLocate').onclick = async ()=>{
+  if(!needPos()) return;
+  try{
+    const d = await gk('locate_golfer', {courseId:course.id, latitude:pos.latitude, longitude:pos.longitude});
+    if(d.hole){ setHole(d.hole); toast(`Trou ${d.hole} détecté (${d.lie||'?'})`); }
+    else toast('Aucun trou trouvé à proximité.');
+  }catch(e){ toast(e.message); }
+};
+$('#gMeasure').onclick = async ()=>{
+  if(!needPos()) return;
+  const b = $('#gMeasure'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  const a = {courseId:course.id, hole:curHole, latitude:pos.latitude, longitude:pos.longitude};
+  try{
+    const calls = [gk('get_green_distances', a), gk('get_hazard_distances', a)];
+    if($('#gPlays').checked) calls.push(gk('get_plays_like', a));
+    const [g, hz, pl] = await Promise.allSettled(calls);
+    if(g.status==='rejected') throw g.reason;
+    lastDist = {g:g.value, pl: pl?.status==='fulfilled'? pl.value : null};
+    renderDist(lastDist);
+    if(hz.status==='fulfilled'){ lastHaz = hz.value; renderHaz(lastHaz); }
+  }catch(e){ toast(e.message); }
+  finally{ b.disabled=false; b.textContent='Distances'; }
+};
+function renderDist(d){
+  $('#gDist').hidden=false;
+  $('#dF').textContent = conv(d.g.green?.front); $('#dC').textContent = conv(d.g.green?.center); $('#dB').textContent = conv(d.g.green?.back);
+  $('#dPlays').innerHTML = d.pl ? `Se joue comme <b style="color:var(--green2)">${conv(d.pl.playsLikeYards)} ${unitLbl()}</b> (dénivelé ${d.pl.elevationChangeFt>0?'+':''}${Math.round(d.pl.elevationChangeFt*0.3048)} m)<div class="attrib">Altimétrie © ${esc(d.pl.elevationAttribution||'')}</div>` : '';
+  $('#dLie').textContent = `en ${unitLbl()}, ligne droite`;
+}
+function renderHaz(h){
+  const list = (h.hazards||[]).filter(z=>z.carryYards>0).sort((a,b)=>a.reachYards-b.reachYards);
+  $('#gHaz').hidden=false;
+  const side = {left:'gauche', right:'droite', center:'centre'};
+  $('#hazTable').innerHTML = list.length ? `<tr><th style="text-align:left">Obstacle</th><th>Côté</th><th>Atteindre</th><th>Passer</th></tr>` + list.map(z=>`<tr><td style="text-align:left"><span class="haz-pill ${z.kind==='water'?'haz-water':'haz-bunker'}">${z.kind==='water'?'💧 Eau':'⛱ Bunker'}</span>${z.penalty?` <span class="small muted">(${z.penalty==='red'?'rouge':'jaune'})</span>`:''}</td><td class="muted">${side[z.side]||z.side||''}</td><td>${conv(z.reachYards)}</td><td><b>${conv(z.carryYards)}</b></td></tr>`).join('')
+    : '<tr><td class="muted">Aucun obstacle cartographié devant toi.</td></tr>';
+}
+let mapCtx = null;
+$('#gMap').onclick = async ()=>{
+  const box=$('#gMapBox'); box.innerHTML='<div style="text-align:center;padding:12px"><span class="spin"></span></div>';
+  try{
+    const w = Math.min(420, Math.round(box.clientWidth||360));
+    const d = await gk('get_hole_map', {courseId:course.id, hole:curHole, width:w, height:Math.round(w*1.5), retina:true, format:'jpeg'});
+    const im = (d.mapImages||[])[0]; if(!im) throw new Error('Pas d\'image pour ce trou.');
+    mapCtx = d;
+    const W = d.projection?.imageWidth || d.image.width;
+    const Hh = d.projection?.imageHeight || d.image.height;
+    const labels = (d.arcs||[]).map(a=>`<span class="lab" style="left:${a.onLine.x/W*100}%;top:${a.onLine.y/Hh*100}%">${conv(a.yards)}</span>`).join('');
+    box.innerHTML = `<div class="mapwrap" id="mapWrap"><img src="data:${im.mimeType||'image/jpeg'};base64,${im.data}" alt="Vue satellite du trou ${curHole}">${labels}<span class="me" id="meDot" hidden></span></div>
+      <div class="attrib">© <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noopener"><b>Improve this map</b></a> · arcs en ${unitLbl()} depuis le départ</div>`;
+    placeMe();
+  }catch(e){ showErr(box, e); }
+};
+function placeMe(){
+  const dot = document.getElementById('meDot'); if(!dot || !pos || !mapCtx?.projection?.corners) return;
+  const c = mapCtx.projection.corners;
+  if(!c.topLeft || !c.topRight || !c.bottomLeft) return;
+  const ax = c.topRight.longitude - c.topLeft.longitude, ay = c.topRight.latitude - c.topLeft.latitude;
+  const bx = c.bottomLeft.longitude - c.topLeft.longitude, by = c.bottomLeft.latitude - c.topLeft.latitude;
+  const px = pos.longitude - c.topLeft.longitude, py = pos.latitude - c.topLeft.latitude;
+  const det = ax*by - ay*bx; if(!det) return;
+  const u = (px*by - py*bx)/det, v = (ax*py - ay*px)/det;
+  if(u<0||u>1||v<0||v>1){ dot.hidden=true; return; }
+  dot.hidden=false; dot.style.left=(u*100)+'%'; dot.style.top=(v*100)+'%';
+}
+
+/* =========================================================
+   PRACTICE (100 % local, tes propres données)
+   ========================================================= */
+const DEFAULT_DRILLS = ['Approches 50 m dans un rayon de 5 m','Putts de 1 m (série de 10)','Putts de 3 m','Sorties de bunker sur le green','Drives dans un couloir de 30 m','Fers 7 sur cible à ±10 m','Chips roulés au drapeau'];
+let drills = S.get('drills', DEFAULT_DRILLS);
+fillClubs($('#pClub'), 'Fer 7');
+function addDrill(name){ name=name.trim(); if(name && !drills.includes(name)){ drills.push(name); S.set('drills',drills); renderPractice(); } }
+$('#pAddDrill').onclick = ()=>{ addDrill($('#pNewDrill').value); $('#pNewDrill').value=''; };
+$('#pAdd').onclick = ()=>{
+  const balls = parseInt($('#pBalls').value,10), ok = parseInt($('#pOk').value,10);
+  if(!(balls>0) || isNaN(ok) || ok<0 || ok>balls){ toast('Vérifie le nombre de balles et de réussites.'); return; }
+  const log = S.get('plog',[]);
+  log.unshift({d:Date.now(), drill:$('#pDrill').value, club:$('#pClub').value, balls, ok, note:$('#pNote').value.trim()});
+  S.set('plog', log); $('#pOk').value=''; $('#pNote').value=''; renderPractice(); toast('Série enregistrée');
+};
+function renderPractice(){
+  const cur = $('#pDrill').value;
+  $('#pDrill').innerHTML = drills.map(d=>`<option ${d===cur?'selected':''}>${esc(d)}</option>`).join('');
+  $('#pDrills').innerHTML = drills.map((d,i)=>`<div class="item" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(d)}</span><button class="btn ghost" data-deldrill="${i}" style="min-height:32px;padding:2px 10px;font-size:12px">Retirer</button></div>`).join('');
+  $('#pDrills').querySelectorAll('[data-deldrill]').forEach(b=>b.onclick=()=>{ drills.splice(+b.dataset.deldrill,1); S.set('drills',drills); renderPractice(); });
+  const log = S.get('plog',[]);
+  const by = {};
+  [...log].reverse().forEach(s=>{ (by[s.drill] ||= []).push(s); });
+  const names = Object.keys(by);
+  $('#pStats').innerHTML = names.length ? names.map(n=>{
+    const ss = by[n], tb = ss.reduce((a,s)=>a+s.balls,0), to = ss.reduce((a,s)=>a+s.ok,0);
+    const pct = Math.round(to/tb*100);
+    const last = ss.slice(-8);
+    const W=136,H=40,bw=W/8;
+    const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="8 dernières séries" style="flex-shrink:0">${last.map((s,i)=>{ const p=s.ok/s.balls, h=Math.max(4,p*(H-2)); return `<rect x="${i*bw+2}" y="${H-h}" width="${bw-4}" height="${h}" rx="3.5" fill="var(--green2)" opacity="${i===last.length-1?1:.45}"><title>${new Date(s.d).toLocaleDateString('fr-FR')} : ${s.ok}/${s.balls}</title></rect>`; }).join('')}</svg>`;
+    const trend = last.length>=4 ? (()=>{ const h=Math.floor(last.length/2); const a=last.slice(0,h), b=last.slice(h); const pa=a.reduce((x,s)=>x+s.ok,0)/a.reduce((x,s)=>x+s.balls,0), pb=b.reduce((x,s)=>x+s.ok,0)/b.reduce((x,s)=>x+s.balls,0); const dlt=Math.round((pb-pa)*100); return dlt>0?`<span class="badge ok">▲ ${dlt} pts</span>`: dlt<0?`<span class="badge bad">▼ ${-dlt} pts</span>`:'<span class="badge">stable</span>'; })() : '';
+    return `<div class="pstat-row"><div style="flex:1;min-width:0"><b style="font-size:14px;display:block;margin-bottom:2px">${esc(n)}</b><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="pstat-pct">${pct}%</span>${trend}<span class="small muted">${ss.length} série(s) · ${to}/${tb}</span></div></div>${svg}</div>`;
+  }).join('') : '<span class="muted small">Enregistre une première série pour voir ta progression.</span>';
+  $('#pLog').innerHTML = log.length ? log.slice(0,40).map((s,i)=>`<div class="item" style="cursor:default"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(s.drill)}</b><span class="badge perso" style="font-variant-numeric:tabular-nums">${s.ok}/${s.balls}</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="muted small">${new Date(s.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})} · ${esc(s.club)}${s.note?' · '+esc(s.note):''}</span><a href="#" data-dellog="${i}" class="muted small" style="text-decoration:none">suppr.</a></div></div>`).join('')
+    : '<span class="muted">Aucune série enregistrée.</span>';
+  $('#pLog').querySelectorAll('[data-dellog]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const l=S.get('plog',[]); l.splice(+a.dataset.dellog,1); S.set('plog',l); renderPractice(); });
+}
+renderPractice();
+
+/* =========================================================
+   DISTANCES PAR CLUB (stockées en mètres ; lat < 0 = gauche, > 0 = droite)
+   ========================================================= */
+let shots = S.get('shots', []), shDir = 0;
+fillClubs($('#shClub'), S.get('shClub','Fer 7'));
+$('#shPeriod').value = S.get('shPeriod','all');
+const toUnit = m => settings.unit==='m' ? m : m/0.9144;
+const fromUnit = v => settings.unit==='m' ? v : v*0.9144;
+const num = v => { const t=String(v).trim().replace(',','.'); return /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
+const f0 = m => String(Math.round(toUnit(m)));
+const f1 = m => (Math.round(toUnit(m)*10)/10).toLocaleString('fr-FR');
+const sideTxt = lat => Math.abs(toUnit(lat))<0.05 ? 'centré' : `${f1(Math.abs(lat))} ${unitLbl()} à ${lat<0?'gauche':'droite'}`;
+function setDir(d){
+  shDir = d;
+  $('#shDir').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.dir===d)));
+  $('#shLatBox').hidden = d===0; if(d===0) $('#shLat').value='';
+}
+$('#shDir').querySelectorAll('button').forEach(b=>b.onclick=()=>{ setDir(+b.dataset.dir); if(shDir) $('#shLat').focus(); });
+$('#shAdd').onclick = ()=>{
+  const d = num($('#shDist').value), l = shDir ? num($('#shLat').value) : 0;
+  let e = '';
+  if(!(d>0) || fromUnit(d)>400) e = `Indique une distance entre 1 et ${f0(400)} ${unitLbl()}.`;
+  else if(shDir && !(l>0)) e = "Indique l'écart par rapport à la cible, ou choisis « Droit ».";
+  else if(l>d) e = "L'écart ne peut pas dépasser la distance.";
+  $('#shErr').textContent = e; if(e) return;
+  shots.push({t:Date.now(), club:$('#shClub').value, dist:fromUnit(d), lat:shDir*fromUnit(l)});
+  S.set('shots', shots); $('#shDist').value=''; setDir(0); renderShots(); $('#shDist').focus({preventScroll:true});
+};
+$('#shDist').onkeydown = $('#shLat').onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#shAdd').click(); } };
+$('#shClub').onchange = e=>{ S.set('shClub', e.target.value); renderShots(); };
+$('#shPeriod').onchange = e=>{ S.set('shPeriod', e.target.value); renderShots(); };
+function shotsIn(){
+  const p = $('#shPeriod').value; if(p==='all') return shots;
+  const from = new Date(); from.setHours(0,0,0,0); if(p==='30') from.setDate(from.getDate()-29);
+  return shots.filter(s=>s.t>=from.getTime());
+}
+function shotStats(a){
+  const n=a.length, mean=f=>a.reduce((x,s)=>x+f(s),0)/n, dist=mean(s=>s.dist), lat=mean(s=>s.lat);
+  const sd=(f,m)=>n>1 ? Math.sqrt(a.reduce((x,s)=>x+(f(s)-m)**2,0)/(n-1)) : null;
+  return {n, dist, lat, sdD:sd(s=>s.dist,dist), sdL:sd(s=>s.lat,lat), abs:mean(s=>Math.abs(s.lat)),
+    min:Math.min(...a.map(s=>s.dist)), max:Math.max(...a.map(s=>s.dist)),
+    L:a.filter(s=>s.lat<0).length, C:a.filter(s=>s.lat===0).length, R:a.filter(s=>s.lat>0).length};
+}
+function shotPlot(a, st){
+  const W=320,H=240,cx=W/2,top=14,bot=H-24;
+  const lim=Math.max(fromUnit(10), ...a.map(s=>Math.abs(s.lat)))*1.15;
+  const pad=Math.max(fromUnit(5),(st.max-st.min)*.12), lo=st.min-pad, hi=st.max+pad;
+  const x=l=>cx+l/lim*(cx-14), y=d=>bot-(d-lo)/(hi-lo)*(bot-top);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Dispersion des ${st.n} coups, moyenne ${f0(st.dist)} ${unitLbl()}, ${sideTxt(st.lat)}">
+    <rect width="${W}" height="${H}" rx="10" fill="var(--bg)"/>
+    <line x1="${cx}" x2="${cx}" y1="${top}" y2="${bot}" stroke="var(--muted)" stroke-dasharray="4 4"/>
+    <line x1="10" x2="${W-10}" y1="${y(st.dist)}" y2="${y(st.dist)}" stroke="var(--green2)" stroke-dasharray="2 4"/>
+    ${a.map(s=>`<circle cx="${x(s.lat).toFixed(1)}" cy="${y(s.dist).toFixed(1)}" r="5" fill="var(--green2)" opacity=".55"/>`).join('')}
+    <circle cx="${x(st.lat).toFixed(1)}" cy="${y(st.dist).toFixed(1)}" r="8" fill="var(--accent)" stroke="var(--ink)" stroke-width="2"/>
+    <g font-size="12" fill="var(--muted)"><text x="10" y="${H-7}">Gauche</text><text x="${cx}" y="${H-7}" text-anchor="middle">Cible</text><text x="${W-10}" y="${H-7}" text-anchor="end">Droite</text></g></svg>
+    <div class="small muted" style="margin-top:4px">Le gros point est ta moyenne.</div>`;
+}
+function renderShots(){
+  document.querySelectorAll('.uLbl').forEach(e=>e.textContent=unitLbl());
+  const all=shotsIn(), club=$('#shClub').value, a=all.filter(s=>s.club===club), u=unitLbl();
+  if(!a.length) $('#shStats').innerHTML=`<span class="muted small">Aucun coup au ${esc(club)} sur cette période.</span>`;
+  else{
+    const st=shotStats(a), pc=k=>Math.round(k/st.n*100);
+    $('#shStats').innerHTML=`<div class="shot3"><div><span>Distance moyenne</span><b>${f0(st.dist)} ${u}</b></div><div><span>Direction moyenne</span><b style="font-size:20px">${sideTxt(st.lat)}</b></div></div>
+      ${shotPlot(a,st)}
+      <dl class="kv" style="margin:10px 0"><dt>Coups</dt><dd>${st.n}, de ${f0(st.min)} à ${f0(st.max)} ${u}</dd>
+      <dt>Répartition</dt><dd>${pc(st.L)} % gauche, ${pc(st.C)} % droit, ${pc(st.R)} % droite</dd>
+      <dt>Écart moyen à la cible</dt><dd>${f1(st.abs)} ${u}, tous côtés</dd>
+      ${st.n>1?`<dt>Régularité</dt><dd>±${f1(st.sdD)} ${u} en distance, ±${f1(st.sdL)} ${u} en latéral</dd>`:''}</dl>
+      <details><summary>Voir ou supprimer des coups</summary><div class="list small" style="margin-top:8px">${[...a].reverse().map(s=>`<div class="item" style="cursor:default;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${f0(s.dist)} ${u}, ${sideTxt(s.lat)}</b><span class="muted">${new Date(s.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></span><button class="btn ghost" data-delshot="${shots.indexOf(s)}" style="padding:6px 12px;font-size:13px">Supprimer</button></div>`).join('')}</div></details>`;
+    $('#shStats').querySelectorAll('[data-delshot]').forEach(b=>b.onclick=()=>{ shots.splice(+b.dataset.delshot,1); S.set('shots',shots); renderShots(); const d=$('#shStats details'); if(d) d.open=true; });
+  }
+  const used=CLUBS.filter(c=>all.some(s=>s.club===c));
+  $('#shAll').innerHTML = used.length ? `<table><tr><th style="text-align:left">Club</th><th>Coups</th><th>Distance</th><th>Direction</th></tr>${used.map(c=>{ const st=shotStats(all.filter(s=>s.club===c)); return `<tr><td style="text-align:left"><b>${c}</b></td><td>${st.n}</td><td class="pts">${f0(st.dist)} ${u}</td><td>${sideTxt(st.lat)}</td></tr>`; }).join('')}</table>` : '<span class="muted small">Tes moyennes par club apparaîtront ici.</span>';
+}
+renderShots();
+
+/* ---------------- sauvegarde ---------------- */
+const BK_KEYS = ['mycourses','rounds','plog','shots','drills','settings','swHist','allow'];
+$('#bkExport').onclick = ()=>{
+  const data = {app:'golfkit-caddie', v:1, at:new Date().toISOString()}; BK_KEYS.forEach(k=>data[k]=S.get(k,null));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download = `caddie-sauvegarde-${new Date().toISOString().slice(0,10)}.json`; a.click();
+};
+$('#bkImport').onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(d.app!=='golfkit-caddie') throw new Error('Ce fichier n\'est pas une sauvegarde Caddie.');
+    if(!confirm('Remplacer les données de ce téléphone par cette sauvegarde ?')) return;
+    BK_KEYS.forEach(k=>{ if(d[k]!=null) S.set(k,d[k]); });
+    location.reload();
+  }catch(err){ toast(err.message); }
+};
+
+/* ---------------- boot ---------------- */
+go(S.get('tab', S.get('key','') ? 'swing' : 'account'));
+if(S.get('bal',null)!=null) setBalance(S.get('bal'));
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
